@@ -25,7 +25,7 @@ public sealed partial class Workspace
             Root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
             if (!Directory.Exists(Root)) throw new TableError("WORKSPACE", "Workspace directory does not exist", Root);
             SchemaTransaction.RequireReady(Root);
-            yaml = Path.Combine(Root, "agenttable.yaml");
+            yaml = WorkspacePaths.Settings(Root);
             foreach (var path in Sources())
             {
                 var bytes = File.ReadAllBytes(path);
@@ -86,7 +86,7 @@ public sealed partial class Workspace
         public string Revision(string operation)
         {
             using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            hash.AppendData(SHA256.HashData(Encoding.UTF8.GetBytes("agenttable.schema.v5\n" + Root)));
+            hash.AppendData(SHA256.HashData(Encoding.UTF8.GetBytes("agent-table.schema.v5\n" + Root)));
             foreach (var (path, digest) in hashes.OrderBy(p => p.Key, StringComparer.Ordinal))
             {
                 hash.AppendData(SHA256.HashData(Encoding.UTF8.GetBytes(Path.GetRelativePath(Root, path))));

@@ -135,7 +135,7 @@ public sealed class SchemaWorkflowTests : SchemaCliWorkspace
     public void DefaultsReferencesAndTargetProjectionsAreCheckedWithoutRewritingWorkbooks()
     {
         Seed();
-        File.WriteAllText(Path.Combine(Root, "agenttable.yaml"), """
+        File.WriteAllText(Path.Combine(Root, "agent-table.yaml"), """
             targets:
               client: {protoOut: client, jsonOut: client}
               server: {protoOut: server, jsonOut: server}
@@ -223,7 +223,7 @@ public sealed class SchemaWorkflowTests : SchemaCliWorkspace
         Invoke(0, "schema", "create", "Shop", "--field", "id:int", "--field", "grade:GradeClass");
         Assert.Contains("GRADE_CLASS_NONE", Rejected("PROTO_NAME", "restore", id).GetProperty("message").GetString());
 
-        File.WriteAllText(Path.Combine(Root, "agenttable.yaml"), """
+        File.WriteAllText(Path.Combine(Root, "agent-table.yaml"), """
             targets:
               client: {protoOut: client, jsonOut: client}
               server: {protoOut: server, jsonOut: server}

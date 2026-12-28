@@ -7,7 +7,7 @@ public sealed partial class Workbook : IDisposable
 {
     private static readonly System.Diagnostics.Metrics.Meter Metrics = new("AgentTable.IO");
     private static readonly System.Diagnostics.Metrics.Counter<long> SourceOpens =
-        Metrics.CreateCounter<long>("agenttable.workbook.opens");
+        Metrics.CreateCounter<long>("agent-table.workbook.opens");
     private readonly XLWorkbook book;
     private readonly MemoryStream source;
     private readonly IXLWorksheet sheet;

@@ -96,7 +96,7 @@ public sealed class WorkspaceTests : TestWorkspace
         var edited = original.ToArray();
         edited[^1] ^= 1;
         File.WriteAllBytes(Xlsx, edited);
-        var backups = Path.Combine(Root, ".agenttable", "backups");
+        var backups = Path.Combine(Root, ".agent-table", "backups");
         Error("CONFLICT", () => SafeFiles.ReplaceWorkbook(Xlsx, original, original, backups));
         Assert.Equal(edited, File.ReadAllBytes(Xlsx));
         Assert.False(Directory.Exists(backups));

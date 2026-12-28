@@ -8,10 +8,10 @@ namespace AgentTable.Tests;
 public sealed partial class LocalizationTests : CliWorkspace
 {
     private const string Key = "item.wolf_fang.name";
-    private const string Revision = "ed822643355cf269cd7a6276a2bd48a3b399503a26bdfd9652b3ad878e4b1142";
-    private const string Confirmation = "a2256ebb1dc9ff6a561ff4d44a8250824bee25a1fbbc4ee0d255caf60bee4a58";
+    private const string Revision = "e55a16efcd15ecfb87908aab0bb144ca34c5956db218838af7a2bd781d2e0b55";
+    private const string Confirmation = "a8c4a9ff8cc2a5c1497dd788c0d760322db695187dfa351757d18eba18b1560a";
     private const string Locale = "zh-Hans";
-    private string Yaml => Path.Combine(Root, "agenttable.yaml");
+    private string Yaml => Path.Combine(Root, "agent-table.yaml");
     private string Chinese => Path.Combine(Root, "Chinese.xlsx");
     private string Source => Path.Combine(Root, "Language.xlsx");
     private const string SourceXml = """
@@ -91,7 +91,7 @@ public sealed partial class LocalizationTests : CliWorkspace
         Assert.Equal(Revision, list.Rows[0].SourceRevision);
         Assert.Equal(3, ws.TextStatus().Locales.Single().Missing);
         const string add = """
-            {"operations":[{"op":"add","key":"item.wolf_fang.name","sourceRevision":"ed822643355cf269cd7a6276a2bd48a3b399503a26bdfd9652b3ad878e4b1142","text":"狼牙"}]}
+            {"operations":[{"op":"add","key":"item.wolf_fang.name","sourceRevision":"e55a16efcd15ecfb87908aab0bb144ca34c5956db218838af7a2bd781d2e0b55","text":"狼牙"}]}
             """;
         string[] args = ["text", "apply", "--locale", Locale, "--stdin"];
         var original = Snapshot();

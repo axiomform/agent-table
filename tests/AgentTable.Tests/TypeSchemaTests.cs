@@ -68,7 +68,7 @@ public sealed class TypeSchemaTests : TestWorkspace
         Assert.Equal(second, Error("UNKNOWN_TYPE", () => new Workspace(Root)).File);
         Assert.Single(Workspace.Validate(Root, 10).Errors);
         File.WriteAllText(second, "<struct name='Beta'><field no='1' name='value' type='string'/></struct>");
-        var temp = Directory.CreateDirectory(Path.Combine(Root, ".agenttable"));
+        var temp = Directory.CreateDirectory(Path.Combine(Root, ".agent-table"));
         File.WriteAllText(Path.Combine(temp.FullName, "Ignored.enum.xml"), "bad");
         File.WriteAllText(Path.Combine(Root, "~$Alpha.struct.xml"), "bad");
         var ws = new Workspace(Root);

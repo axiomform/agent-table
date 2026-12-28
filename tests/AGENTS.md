@@ -6,6 +6,7 @@
 - For rejected writes, compare source bytes, backup contents and temporary files. Include same-length changes when testing conflicts.
 - Test migration preview and apply with the same inputs. Check impact, original error coordinates and the distinction between physical blanks and effective defaults. Cover publication failures separately because preview skips lock and conflict checks.
 - For [schema edits](../docs/v5.md), check plan invalidation by payload and dependency changes. Compare all source bytes after restore and test interrupted rollback on isolated copies. Include shared declarations used in more than one workbook.
+- For [V6 translation review](../docs/v6.md#translation-lifecycle), check the digest vectors in [LocalizationTests](AgentTable.Tests/LocalizationTests.cs) and verify [language bundles](../docs/v6.md#language-bundle-generation) with the [localization pilot](../scripts/verify-localization.ps1).
 - Follow the [verification guide](../docs/verification.md) for the Release commands and checks relevant to each change.
 
 ## Protocol tests and benchmarks

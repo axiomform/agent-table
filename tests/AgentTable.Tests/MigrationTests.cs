@@ -195,7 +195,7 @@ public sealed class MigrationTests : TestWorkspace
         var lockFile = Path.Combine(Root, "~$Item.xlsx");
         File.WriteAllText(lockFile, "open");
         var original = File.ReadAllBytes(Xlsx);
-        var backups = Path.Combine(Root, ".agenttable", "backups");
+        var backups = Path.Combine(Root, ".agent-table", "backups");
         var initial = Directory.GetFiles(backups);
         var refresh = new Migration { Refresh = true };
         Assert.Null(ws.Sync("Item", refresh, true).Backup);

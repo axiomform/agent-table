@@ -8,7 +8,7 @@ internal static class LocalizationBenchmark
     internal static void Run(string directory, int rows, int repeats,
         Func<string, int, string[], int?, JsonElement> measure)
     {
-        File.WriteAllText(Path.Combine(directory, "agenttable.yaml"), """
+        File.WriteAllText(Path.Combine(directory, "agent-table.yaml"), """
             localization:
               locales:
                 de: {enabled: true}

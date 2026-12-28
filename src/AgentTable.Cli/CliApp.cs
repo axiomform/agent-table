@@ -63,7 +63,7 @@ public sealed partial class CliApp
         root.Add(new Command("workspace", "Inspect workspace configuration") { info });
         var proto = new Option<string>("--proto-out") { Description = "Protocol directory (use with --json-out)" };
         var data = new Option<string>("--json-out") { Description = "ProtoJSON directory (use with --proto-out)" };
-        var target = new Option<string>("--target") { Description = "Export one target declared in agenttable.yaml" };
+        var target = new Option<string>("--target") { Description = "Export one target declared in agent-table.yaml" };
         var all = new Option<bool>("--all-targets") { Description = "Export every configured target to its own directories" };
         Bind(root, new("generate", "Validate all tables and generate .proto and ProtoJSON files")
             { target, all, proto, data }, (ws, p) => ConfigGenerator.Generate(

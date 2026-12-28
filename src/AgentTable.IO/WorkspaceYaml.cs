@@ -12,7 +12,7 @@ public static class WorkspaceYaml
     public static WorkspaceSettings Load(string root, out byte[] hash)
     {
         hash = [];
-        var path = Path.Combine(root, "agenttable.yaml");
+        var path = WorkspacePaths.Settings(root);
         try
         {
             var attributes = File.GetAttributes(path);
@@ -31,7 +31,7 @@ public static class WorkspaceYaml
         Dictionary<string, OutputDirectories> targets = new(StringComparer.Ordinal);
         var settings = new WorkspaceSettings(WorkspaceSettings.DefaultPackage, options, targets);
         if (bytes == null) return settings;
-        var path = Path.Combine(root, "agenttable.yaml");
+        var path = WorkspacePaths.Settings(root);
         using var input = new StreamReader(new MemoryStream(bytes, writable: false));
         var parser = new Parser(input);
         try

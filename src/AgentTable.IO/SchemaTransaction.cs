@@ -33,8 +33,8 @@ public static class SchemaTransaction
         WriteIndented = true
     };
 
-    private static string Pending(string root) => Path.Combine(root, ".agenttable", "transactions", "pending.json");
-    private static string Backup(string root, string id) => Path.Combine(root, ".agenttable", "backups", id);
+    private static string Pending(string root) => Path.Combine(WorkspacePaths.Transactions(root), "pending.json");
+    private static string Backup(string root, string id) => Path.Combine(WorkspacePaths.Backups(root), id);
     private static string? Hash(byte[]? bytes) => bytes == null ? null : Convert.ToHexStringLower(SHA256.HashData(bytes));
 
     public static void RequireReady(string root)
@@ -48,7 +48,7 @@ public static class SchemaTransaction
 
     private static FileStream Lock(string root)
     {
-        var path = Path.Combine(root, ".agenttable", "transactions", "write.lock");
+        var path = Path.Combine(WorkspacePaths.Transactions(root), "write.lock");
         CheckPath(root, path);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         try
@@ -69,13 +69,12 @@ public static class SchemaTransaction
         var parts = relative.Split('/');
         var name = parts[^1];
         string[] extensions = [".table.xml", ".struct.xml", ".enum.xml", ".rules.xml", ".xlsx"];
-        string[] ignored = [".git", ".agenttable", "Generated"];
         var extension = extensions.FirstOrDefault(e => name.EndsWith(e, StringComparison.Ordinal));
         if (extension == null || !hasBefore && !hasAfter ||
             (extension is ".xlsx" or ".table.xml") && (!hasBefore || !hasAfter) ||
             parts.Any(p => p.Length == 0 || p.EndsWith('.') || p.EndsWith(' ') ||
             p.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || p.Contains('\\') || p.Contains(':') ||
-            ignored.Contains(p, StringComparer.OrdinalIgnoreCase)))
+            WorkspacePaths.IsIgnoredDirectory(p)))
             throw Invalid(relative);
         try { Names.CheckTable(name[..^extension.Length]); }
         catch (TableError) { throw Invalid(relative); }
@@ -305,7 +304,7 @@ public static class SchemaTransaction
         CheckPath(root, saved);
         if (!File.Exists(saved) || !File.ReadAllBytes(saved).AsSpan().SequenceEqual(bytes)) throw Invalid(saved);
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-        hash.AppendData(SHA256.HashData(Encoding.UTF8.GetBytes("agenttable.recovery.v5\n" + root)));
+        hash.AppendData(SHA256.HashData(Encoding.UTF8.GetBytes("agent-table.recovery.v5\n" + root)));
         hash.AppendData(bytes);
         HashSet<string> paths = new(StringComparer.OrdinalIgnoreCase);
         List<SourceChange> changes = [];

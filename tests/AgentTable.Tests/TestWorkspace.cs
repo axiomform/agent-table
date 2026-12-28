@@ -5,7 +5,7 @@ namespace AgentTable.Tests;
 
 public abstract class TestWorkspace : IDisposable
 {
-    protected readonly string Root = Directory.CreateTempSubdirectory("agenttable-test-").FullName;
+    protected readonly string Root = Directory.CreateTempSubdirectory("agent-table-test-").FullName;
     protected string Xml => Path.Combine(Root, "Item.table.xml");
     protected string Xlsx => Path.Combine(Root, "Item.xlsx");
 

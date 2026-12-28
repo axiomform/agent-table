@@ -7,7 +7,7 @@ namespace AgentTable.Tests;
 
 public sealed class SchemaTransactionTests : CliWorkspace
 {
-    private string Pending => Path.Combine(Root, ".agenttable", "transactions", "pending.json");
+    private string Pending => Path.Combine(Root, ".agent-table", "transactions", "pending.json");
 
     private SourceChange[] Prepare()
     {
@@ -72,7 +72,7 @@ public sealed class SchemaTransactionTests : CliWorkspace
         var original = Snapshot();
         void Damage()
         {
-            var group = Assert.Single(Directory.GetDirectories(Path.Combine(Root, ".agenttable", "backups")));
+            var group = Assert.Single(Directory.GetDirectories(Path.Combine(Root, ".agent-table", "backups")));
             var backup = Path.Combine(group, "Item.table.xml");
             File.WriteAllText(backup, File.ReadAllText(backup).Replace("32", "64"));
         }
@@ -220,7 +220,7 @@ public sealed class SchemaTransactionTests : CliWorkspace
         var backup = SchemaTransaction.Publish(Root, changes, () => { });
         var manifest = Path.Combine(backup.Directory, "manifest.json");
         var bytes = File.ReadAllText(manifest);
-        foreach (var invalid in new[] { "../Escaped.table.xml", "AGENTS.md", ".agenttable/Foo.table.xml", "Sub/../Item.table.xml" })
+        foreach (var invalid in new[] { "../Escaped.table.xml", "AGENTS.md", ".agent-table/Foo.table.xml", "Sub/../Item.table.xml" })
         {
             File.WriteAllText(manifest, bytes.Replace("Item.table.xml", invalid));
             Error("BACKUP", () => SchemaTransaction.ReadRestore(Root, backup.Id));

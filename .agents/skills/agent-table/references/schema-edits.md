@@ -1,6 +1,6 @@
 # AgentTable schema editing and recovery
 
-Start with the original XML and workbook pair. Use `agenttable -w $work --json` before the commands below. If the executable lacks `schema apply`, use the current Release CLI from the AgentTable source tree when available.
+Start with the original XML and workbook pair. Use `agent-table -w $work --json` before the commands below. If the executable lacks `schema apply`, use the current Release CLI from the AgentTable source tree when available.
 
 ## Choose the scope
 
@@ -23,7 +23,7 @@ $batch = @'
   {"op":"field.add","table":"Item","name":"weight","type":"int","min":"0","default":"0"}
 ]}
 '@
-$plan = $batch | agenttable -w $work --json schema apply --stdin --dry-run | ConvertFrom-Json
+$plan = $batch | agent-table -w $work --json schema apply --stdin --dry-run | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or !$plan.success) { throw ($plan.diagnostics | ConvertTo-Json) }
 $plan.data | ConvertTo-Json -Depth 20
 ```
@@ -44,10 +44,10 @@ Review `changes`, `files`, `tables[].plan`, `tables[].impact`, `tables[].values`
 For a preview-only request, report the result and stop. For an authorized write, reuse the same operations and plan token.
 
 ```powershell
-$saved = $batch | agenttable -w $work --json schema apply --stdin --if-match $plan.data.planRevision | ConvertFrom-Json
+$saved = $batch | agent-table -w $work --json schema apply --stdin --if-match $plan.data.planRevision | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0 -or !$saved.success) { throw ($saved.diagnostics | ConvertTo-Json) }
 $saved.data.backup
-agenttable -w $work --json validate --all-errors
+agent-table -w $work --json validate --all-errors
 ```
 
 The edit token binds the operations, full discovered source set and YAML. A row or workbook `revision` cannot authorize schema edits. Avoid simultaneous Excel saves, row edits and generation while replacing multiple files. On failure inspect diagnostics, preserve the latest sources and resolve conflicts before making a fresh plan.

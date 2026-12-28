@@ -85,7 +85,7 @@ public sealed partial class LocalizationTests
         var ws = Quest();
         Translate(ws, new TextEdit("add", Key, Revision, null, "=1+1"));
         var before = Snapshot();
-        var folder = Directory.CreateTempSubdirectory("agenttable-review-");
+        var folder = Directory.CreateTempSubdirectory("agent-table-review-");
         try
         {
             Error("OUTPUT", () => ws.Preview("Quest", Locale, Root));

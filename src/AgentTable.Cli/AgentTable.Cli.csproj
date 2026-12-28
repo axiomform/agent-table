@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>agenttable</AssemblyName>
+    <AssemblyName>agent-table</AssemblyName>
     <PackAsTool>true</PackAsTool>
-    <ToolCommandName>agenttable</ToolCommandName>
+    <ToolCommandName>agent-table</ToolCommandName>
     <Version>6.0.0</Version>
     <Description>XML and XLSX table editor and generator for proto3 and ProtoJSON.</Description>
   </PropertyGroup>

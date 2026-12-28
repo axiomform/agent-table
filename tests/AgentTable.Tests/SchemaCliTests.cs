@@ -242,7 +242,7 @@ public sealed class SchemaCliTests : SchemaCliWorkspace
         var before = Snapshot();
         var result = Change("field", "drop", "Item", "name");
         var backup = result.GetProperty("backup").GetProperty("directory").GetString()!;
-        var journal = Path.Combine(Root, ".agenttable", "transactions", "pending.json");
+        var journal = Path.Combine(Root, ".agent-table", "transactions", "pending.json");
         File.Copy(Path.Combine(backup, "manifest.json"), journal);
         File.WriteAllBytes(Xml, before[Xml]);
         Assert.Equal("RECOVERY_REQUIRED", Invoke(3, "schema", "list").GetProperty("code").GetString());

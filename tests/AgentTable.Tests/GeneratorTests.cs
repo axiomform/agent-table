@@ -12,7 +12,7 @@ public sealed class GeneratorTests : TestWorkspace
     [Fact]
     public void FileOptionsKeepLiteralNamesAndValuesInOrdinalOrder()
     {
-        File.WriteAllText(Path.Combine(Root, "agenttable.yaml"), """
+        File.WriteAllText(Path.Combine(Root, "agent-table.yaml"), """
             options:
               php_namespace: 'GameSDK\Config'
               vendor_Name2: '{{ package }}"; option other = "value'
@@ -87,8 +87,8 @@ public sealed class GeneratorTests : TestWorkspace
         var json = Path.Combine(Root, "data");
         var inputs = Directory.GetFiles(Root).ToDictionary(f => f, File.ReadAllBytes);
         var result = Assert.Single(ConfigGenerator.Generate(ws.LoadExports(proto, json)));
-        Assert.Equal([Path.Combine(proto, ".agenttable-manifest.json"), result.Proto], Directory.GetFiles(proto).Order(StringComparer.Ordinal));
-        Assert.Equal([Path.Combine(json, ".agenttable-manifest.json"), result.Json], Directory.GetFiles(json).Order(StringComparer.Ordinal));
+        Assert.Equal([Path.Combine(proto, ".agent-table-manifest.json"), result.Proto], Directory.GetFiles(proto).Order(StringComparer.Ordinal));
+        Assert.Equal([Path.Combine(json, ".agent-table-manifest.json"), result.Json], Directory.GetFiles(json).Order(StringComparer.Ordinal));
         var expected = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Example.proto"));
         Assert.Equal(expected.ReplaceLineEndings("\n"), File.ReadAllText(result.Proto));
 

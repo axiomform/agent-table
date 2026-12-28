@@ -6,10 +6,10 @@ namespace AgentTable.Tests;
 
 public sealed class TargetExportTests : CliWorkspace
 {
-    private const string Manifest = ".agenttable-manifest.json";
+    private const string Manifest = ".agent-table-manifest.json";
     private string Client(string file) => Path.Combine(Root, "client", file);
     private string Server(string file) => Path.Combine(Root, "server", file);
-    private void Configure() => File.WriteAllText(Path.Combine(Root, "agenttable.yaml"), """
+    private void Configure() => File.WriteAllText(Path.Combine(Root, "agent-table.yaml"), """
         package: game.config
         options: { csharp_namespace: GameSDK.Config }
         targets:

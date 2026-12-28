@@ -140,7 +140,7 @@ public sealed class CompositeTests : TestWorkspace
         var results = ConfigGenerator.Generate(ws.LoadExports(output, output));
         Assert.Equal(2, results.Count);
         Assert.Equal(4, Directory.GetFiles(output, "*.proto").Length);
-        Assert.Equal([".agenttable-manifest.json", "Item.json", "Stage.json"],
+        Assert.Equal([".agent-table-manifest.json", "Item.json", "Stage.json"],
             Directory.GetFiles(output, "*.json").Select(Path.GetFileName).Order(StringComparer.Ordinal));
         string Read(string file) => File.ReadAllText(Path.Combine(output, file));
         var item = Read("Item.proto");

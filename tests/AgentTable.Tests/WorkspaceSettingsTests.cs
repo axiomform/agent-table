@@ -6,7 +6,7 @@ namespace AgentTable.Tests;
 
 public sealed class WorkspaceSettingsTests : CliWorkspace
 {
-    private string Settings => Path.Combine(Root, "agenttable.yaml");
+    private string Settings => Path.Combine(Root, "agent-table.yaml");
     private const string Config = """
         package: axiom_form.game.config
         targets:
@@ -20,7 +20,7 @@ public sealed class WorkspaceSettingsTests : CliWorkspace
     public void OnlyReadRootSettingsAndResolveConfiguredPathsFromTheWorkspace()
     {
         var sub = Directory.CreateDirectory(Path.Combine(Root, "Items")).FullName;
-        File.WriteAllText(Path.Combine(sub, "agenttable.yaml"), "package: invalid..name");
+        File.WriteAllText(Path.Combine(sub, "agent-table.yaml"), "package: invalid..name");
         var defaults = Invoke(0, "workspace", "show");
         Assert.Equal("config", defaults.GetProperty("package").GetString());
         Assert.Empty(defaults.GetProperty("options").EnumerateObject());

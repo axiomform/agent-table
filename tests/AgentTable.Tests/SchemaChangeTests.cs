@@ -103,7 +103,7 @@ public sealed class SchemaChangeTests : CliWorkspace
     public void InputVersionCoversDiscoveryYamlXmlAndWorkbookBytes()
     {
         Seed();
-        var yaml = Path.Combine(Root, "agenttable.yaml");
+        var yaml = Path.Combine(Root, "agent-table.yaml");
         File.WriteAllText(yaml, "package: test.one");
         var extra = Path.Combine(Root, "Extra.enum.xml");
         SchemaEdit[] edits = [new FieldEdit(SchemaAction.Rename, Item, "price", To: "cost")];

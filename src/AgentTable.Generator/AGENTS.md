@@ -6,6 +6,7 @@
 - Render `.proto` files with the [embedded Scriban template](Templates/Table.proto.sbn). Treat schema comments and cell contents as literal data. Keep ProtoJSON serialization separate.
 - Preserve field numbers, reservations, XML field order and workbook row order. Keep scalar fields optional so zero, false and empty strings retain presence.
 - Use lowerCamelCase field names and decimal strings for 64-bit integers in ProtoJSON. Follow the [generated file contract](../../docs/v1.md#generated-files) for encoding and layout.
+- Follow [V6 language bundle generation](../../docs/v6.md#language-bundle-generation) for target-specific keys and locales. Share one localization protocol across the selected locales of each target.
 
 ## Publication and verification
 

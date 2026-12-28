@@ -18,7 +18,7 @@ function Assert-ExampleExport([object[]]$Outputs, [int]$RowCount) {
 }
 
 $root = Split-Path -Parent $PSScriptRoot
-$run = [IO.Directory]::CreateTempSubdirectory('agenttable-verify-')
+$run = [IO.Directory]::CreateTempSubdirectory('agent-table-verify-')
 Push-Location -LiteralPath $root
 try {
     dotnet build AgentTable.slnx -c Release --nologo
@@ -28,11 +28,15 @@ try {
     $tools = Join-Path $run.FullName 'tools'
     $publish = Join-Path $run.FullName 'publish'
     dotnet pack src/AgentTable.Cli -c Release --no-build --output $feed "-p:PublishDir=$publish"
-    dotnet tool install agenttable --source $feed --tool-path $tools --no-http-cache
-    $cli = Join-Path $tools $(if ($IsWindows) { 'agenttable.exe' } else { 'agenttable' })
-    $built = Get-FileHash -LiteralPath 'src/AgentTable.Cli/bin/Release/net10.0/agenttable.dll'
-    $installed = Get-ChildItem -LiteralPath $tools -File -Recurse -Force -Filter 'agenttable.dll' | Get-FileHash
+    dotnet tool install agent-table --source $feed --tool-path $tools --no-http-cache
+    $cli = Join-Path $tools $(if ($IsWindows) { 'agent-table.exe' } else { 'agent-table' })
+    $built = Get-FileHash -LiteralPath 'src/AgentTable.Cli/bin/Release/net10.0/agent-table.dll'
+    $installed = Get-ChildItem -LiteralPath $tools -File -Recurse -Force -Filter 'agent-table.dll' | Get-FileHash
     if ($installed.Hash -ne $built.Hash) { throw 'The installed CLI does not match the build.' }
+    $helpText = & $cli generate --help | Out-String
+    if (!$helpText.Contains('agent-table generate') -or !$helpText.Contains('agent-table.yaml')) {
+        throw 'Expected generate help to name the installed command and workspace settings file.'
+    }
 
     Copy-Item -LiteralPath 'examples/GameConfig' -Destination (Join-Path $run.FullName 'Game Config') -Recurse
     Set-Location -LiteralPath $run.CreateSubdirectory('runner').FullName

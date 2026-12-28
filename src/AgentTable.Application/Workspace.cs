@@ -27,7 +27,7 @@ public sealed partial class Workspace
     public IReadOnlyList<NamedType> SharedTypes => schemas.SharedNames.Select(schemas.ResolveShared).ToArray();
     private readonly string root;
     private readonly byte[] policyHash = [];
-    private string Backups => Path.Combine(root, ".agenttable", "backups");
+    private string Backups => WorkspacePaths.Backups(root);
 
     public Workspace(string directory) : this(directory, null) { }
 
@@ -94,7 +94,7 @@ public sealed partial class Workspace
         }
         if (selected == null)
         {
-            var yaml = Path.Combine(root, "agenttable.yaml");
+            var yaml = WorkspacePaths.Settings(root);
             Attempt(yaml, () =>
             {
                 if (catalog == null)
@@ -235,15 +235,12 @@ public sealed partial class Workspace
     private static bool IsTable(string path) => path.EndsWith(".table.xml", StringComparison.Ordinal);
     private static bool IsRules(string path) => path.EndsWith(".rules.xml", StringComparison.Ordinal);
 
-    private static readonly HashSet<string> IgnoredDirectories = new(StringComparer.OrdinalIgnoreCase)
-        { ".agenttable", ".git", "Generated" };
-
     private static IEnumerable<string> Discover(string dir)
     {
         foreach (var entry in new DirectoryInfo(dir).EnumerateFileSystemInfos())
         {
             if (entry.Attributes.HasFlag(FileAttributes.ReparsePoint)) continue;
-            if (entry is DirectoryInfo subdir && !IgnoredDirectories.Contains(entry.Name))
+            if (entry is DirectoryInfo subdir && !WorkspacePaths.IsIgnoredDirectory(entry.Name))
             {
                 foreach (var file in Discover(subdir.FullName)) yield return file;
             }
@@ -285,7 +282,7 @@ public sealed partial class Workspace
         foreach (var part in dir.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries))
         {
             if (part == ".") continue;
-            if (part == ".." || IgnoredDirectories.Contains(part) || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            if (part == ".." || WorkspacePaths.IsIgnoredDirectory(part) || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
                 part.EndsWith('.') || part.EndsWith(' '))
                 throw new TableError("DIRECTORY", $"Invalid or reserved directory name '{part}'");
             folder = Path.Combine(folder, part);

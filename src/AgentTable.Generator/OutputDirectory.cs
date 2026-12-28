@@ -8,7 +8,7 @@ namespace AgentTable.Generator;
 
 internal sealed class OutputDirectory : IDisposable
 {
-    private const string ManifestName = ".agenttable-manifest.json";
+    private const string ManifestName = ".agent-table-manifest.json";
     private sealed record Manifest(string? Target, Dictionary<string, string> Files);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {

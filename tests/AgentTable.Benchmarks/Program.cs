@@ -14,7 +14,7 @@ if (args is ["--measure-opens", .. var commandLine])
     using var listener = new MeterListener();
     listener.InstrumentPublished = (instrument, receiver) =>
     {
-        if (instrument.Meter.Name == "AgentTable.IO" && instrument.Name == "agenttable.workbook.opens")
+        if (instrument.Meter.Name == "AgentTable.IO" && instrument.Name == "agent-table.workbook.opens")
             receiver.EnableMeasurementEvents(instrument);
     };
     listener.SetMeasurementEventCallback<long>((_, count, _, _) => opens += count);
@@ -39,7 +39,7 @@ if (args.Length > 2 || repeats < 1 || selected != "all" && !scenarios.Any(s => s
 Console.WriteLine("scenario,tables,rowsPerTable,columns,operation,run,milliseconds,peakMiB,sourceOpens");
 foreach (var scenario in scenarios.Where(s => selected == "all" || selected == s.Name))
 {
-    var root = Directory.CreateTempSubdirectory("agenttable-benchmark-");
+    var root = Directory.CreateTempSubdirectory("agent-table-benchmark-");
     try
     {
         var workspace = root.CreateSubdirectory("config").FullName;

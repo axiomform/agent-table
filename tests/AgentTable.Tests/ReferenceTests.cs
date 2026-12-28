@@ -235,7 +235,7 @@ public sealed class ReferenceTests : CliWorkspace
     [Fact]
     public void InvalidReferencesRejectSyncAtTheOriginalCellAndBlockEvenHiddenExports()
     {
-        File.WriteAllText(Path.Combine(Root, "agenttable.yaml"), """
+        File.WriteAllText(Path.Combine(Root, "agent-table.yaml"), """
             targets:
               client: {protoOut: proto, jsonOut: data}
               server: {protoOut: proto-s, jsonOut: data-s}
@@ -441,7 +441,7 @@ public sealed class ReferenceTests : CliWorkspace
         File.WriteAllBytes(Xlsx, bytes);
         var before = Snapshot();
         Error("CONFLICT", () => new Workspace(Root).Add("Shop", add, false, preview.Revision));
-        Error("CONFLICT", () => stale.Save(Path.Combine(Root, ".agenttable", "backups")));
+        Error("CONFLICT", () => stale.Save(Path.Combine(Root, ".agent-table", "backups")));
         Unchanged(before);
     }
 

@@ -3,7 +3,7 @@
     {
       "op": "update",
       "key": "ui.reward.received",
-      "sourceRevision": "07834a8c4e87fd90afc4e1adf02104cdba34914cefa473f1682848d1b734076c",
+      "sourceRevision": "a47de3a6f561be9c8d947e1cab45efbb6e56678a00b9f6e7791b656bf1b78bc3",
       "expect": "获得{item} ×{count}",
       "text": "已获得 {count} 个{item}"
     }

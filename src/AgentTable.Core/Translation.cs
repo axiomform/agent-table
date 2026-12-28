@@ -12,7 +12,7 @@ public sealed record SourceText(string Key, string Source, string? Context, stri
         var key = (string)row.Values["key"];
         var source = (string)row.Values["source"];
         var context = (string?)row.Values.GetValueOrDefault("context");
-        return new(key, source, context, Digest("agenttable.source.v1", locale, key, source, context ?? ""),
+        return new(key, source, context, Digest("agent-table.source.v1", locale, key, source, context ?? ""),
             ParametersOf(source), row.SourceRow, row.Values.GetValueOrDefault("standalone") is true);
     }
 
@@ -64,7 +64,7 @@ public sealed record SourceText(string Key, string Source, string? Context, stri
     }
 
     public string Confirm(string locale, string text) =>
-        Digest("agenttable.confirm.v1", locale, Key, SourceRevision, text);
+        Digest("agent-table.confirm.v1", locale, Key, SourceRevision, text);
 
     public Translation Review(string locale, DataRow? translation)
     {
@@ -86,7 +86,7 @@ public sealed record SourceText(string Key, string Source, string? Context, stri
         if (changed) reasons.Add("Source text or context changed");
         if (revision == null) reasons.Add("Missing source_revision");
         if (confirmation == null) reasons.Add("Missing confirmation");
-        else if (revision != null && confirmation != Digest("agenttable.confirm.v1", locale, Key, revision, text))
+        else if (revision != null && confirmation != Digest("agent-table.confirm.v1", locale, Key, revision, text))
             reasons.Add("Translation changed since confirmation");
         return new(invalid ? "Invalid" : changed ? "Changed" : reasons.Count > 0 ? "Unconfirmed" : "Current",
             text, revision, reasons);

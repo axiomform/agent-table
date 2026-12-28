@@ -1,11 +1,11 @@
 ---
-name: agenttable
-description: Use the AgentTable CLI to inspect, validate, edit, repair or migrate XML and XLSX configuration tables, manage fields, shared types and validation rules, restore schema backups, configure agenttable.yaml and generate target-specific proto3 and ProtoJSON. Use for AgentTable workspaces with paired Name.table.xml and Name.xlsx files or an explicit AgentTable request.
+name: agent-table
+description: Use the AgentTable CLI to inspect, validate, edit, repair or migrate XML and XLSX configuration tables, manage fields, shared types and validation rules, restore schema backups, configure agent-table.yaml and generate target-specific proto3 and ProtoJSON. Use for AgentTable workspaces with paired Name.table.xml and Name.xlsx files or an explicit AgentTable request.
 ---
 
 # AgentTable
 
-Identify the user's workspace and preserve its instructions. Keep this skill outside configuration directories. Resolve CLI paths against the process working directory and YAML paths against the workspace root. Use `--json`, check the exit code and inspect `success` and `diagnostics`. Help and version are plain text. If working from the AgentTable source tree without an installed tool, build in Release and invoke `dotnet src/AgentTable.Cli/bin/Release/net10.0/agenttable.dll` in place of `agenttable`.
+Identify the user's workspace and preserve its instructions. Keep this skill outside configuration directories. Resolve CLI paths against the process working directory and YAML paths against the workspace root. Use `--json`, check the exit code and inspect `success` and `diagnostics`. Help and version are plain text. If working from the AgentTable source tree without an installed tool, build in Release and invoke `dotnet src/AgentTable.Cli/bin/Release/net10.0/agent-table.dll` in place of `agent-table`.
 
 ## Inspect the data
 
@@ -13,13 +13,13 @@ The examples use PowerShell. Substitute the actual directory, table, key and fie
 
 ```powershell
 $work = './Config'
-agenttable -w $work --json workspace show
-agenttable -w $work --json schema list
-agenttable -w $work --json schema show Item
-agenttable -w $work --json schema types
-agenttable -w $work --json schema rules
-agenttable -w $work --json row get Item --key 1001 --with-source
-$page = agenttable -w $work --json row list Item --where tradable=true --select 'id,sell_price' --limit 50 | ConvertFrom-Json
+agent-table -w $work --json workspace show
+agent-table -w $work --json schema list
+agent-table -w $work --json schema show Item
+agent-table -w $work --json schema types
+agent-table -w $work --json schema rules
+agent-table -w $work --json row get Item --key 1001 --with-source
+$page = agent-table -w $work --json row list Item --where tradable=true --select 'id,sell_price' --limit 50 | ConvertFrom-Json
 if (!$page.success) { throw ($page.diagnostics | ConvertTo-Json) }
 $page.data
 ```
@@ -47,7 +47,7 @@ For multiple edits, build one UTF-8 JSON batch per table. Use the XML names, sho
 
 ```powershell
 $edits = '{"operations":[{"op":"update","key":1001,"set":{"sell_price":"120"}},{"op":"update","key":1002,"set":{"sell_price":"240"}}]}'
-$preview = $edits | agenttable -w $work --json row apply Item --stdin --dry-run --if-match $page.data.revision | ConvertFrom-Json
+$preview = $edits | agent-table -w $work --json row apply Item --stdin --dry-run --if-match $page.data.revision | ConvertFrom-Json
 if (!$preview.success) { throw ($preview.diagnostics | ConvertTo-Json) }
 $preview.data.changes
 ```
@@ -55,10 +55,10 @@ $preview.data.changes
 Use `--file ./edits.json` for a saved batch. If a query supplied the inputs, pass its revision when previewing. Review affected keys, before and after values and deletions. For preview-only requests, stop here. For authorized writes apply the same payload with the preview's input revision. A revision covers source bytes, directly related workbooks and applicable XML, including global rules. It does not bind the payload.
 
 ```powershell
-$saved = $edits | agenttable -w $work --json row apply Item --stdin --if-match $preview.data.revision | ConvertFrom-Json
+$saved = $edits | agent-table -w $work --json row apply Item --stdin --if-match $preview.data.revision | ConvertFrom-Json
 if (!$saved.success) { throw ($saved.diagnostics | ConvertTo-Json) }
 $saved.data.backup
-agenttable -w $work --json validate --table Item --all-errors
+agent-table -w $work --json validate --table Item --all-errors
 ```
 
 Run workspace-wide `validate --all-errors` for incoming references and global rules. A scoped validation checks the selected table and its direct reference indexes. On `REF_IN_USE`, inspect the reported source and avoid cascading edits. Check the write result before reporting success. Preserve the backup path. On a lock or conflict, inspect the current file and re-evaluate the change before retrying. Avoid writing the XLSX directly.
@@ -79,7 +79,7 @@ All errors must be resolved together. For multiple cells, pass `{"repairs":[{"lo
 
 ## Workspace settings and generation
 
-Inspect `workspace show` for the global Protobuf package, file options and absolute output directories. Use the exact names in `data.targets`. An optional `agenttable.yaml` at the workspace root declares them. Keep tables and field definitions in XML.
+Inspect `workspace show` for the global Protobuf package, file options and absolute output directories. Use the exact names in `data.targets`. An optional `agent-table.yaml` at the workspace root declares them. Keep tables and field definitions in XML.
 
 ```yaml
 package: game.config
@@ -98,6 +98,6 @@ targets:
 - Use native Protobuf option names and single-line string values in `options`. The example sets the C# namespace to `GameSDK.Config` while preserving `game.config` in Protobuf. Omit `csharp_namespace` to infer `Game.Config`. Verify option support with the consumer toolchain.
 - Set `target="client"` or `target="client,server"` on a table or field, including struct members. Omitting it inherits all enclosing targets, including newly added ones. Review unrestricted data before adding an export destination. The key must reach every target of its table. Shared types follow visible references. Enumerations remain complete.
 - Check `schema show` and `schema types` for declared `targets`. A null list means inherited visibility. Row queries read complete data. Target-only changes leave the workbook layout unchanged. Run `schema validate` and workspace-wide `validate --all-errors` before generation.
-- For one configured target, run `agenttable -w $work --json generate --target client`. To redirect that build, supply both `--proto-out` and `--json-out`. Use `generate --all-targets` only when all configured destinations are intended. Without configured targets use `agenttable -w $work --json generate --proto-out ./Protocol --json-out ./Data`.
-- Check the returned target, table and output paths. Each selected directory maintains `.agenttable-manifest.json` and retires unmodified managed files that leave the export, even when no tables remain. Treat the manifest as build metadata. On `CONFLICT` or `MANIFEST`, inspect the named path and preserve external edits. Use fresh override directories for an isolated build.
+- For one configured target, run `agent-table -w $work --json generate --target client`. To redirect that build, supply both `--proto-out` and `--json-out`. Use `generate --all-targets` only when all configured destinations are intended. Without configured targets use `agent-table -w $work --json generate --proto-out ./Protocol --json-out ./Data`.
+- Check the returned target, table and output paths. Each selected directory maintains `.agent-table-manifest.json` and retires unmodified managed files that leave the export, even when no tables remain. Treat the manifest as build metadata. On `CONFLICT` or `MANIFEST`, inspect the named path and preserve external edits. Use fresh override directories for an isolated build.
 - With a source catalog, set each named target's `localization` to `all`, `source` or `none`. The unnamed export uses `all`. Enable translations via `localization.locales.<tag>.enabled`. Check target-specific standalone keys and visible localized references. A participating target emits one `Localization.proto` and one JSON file per selected locale. Compile distinct protocol paths once and retain every data file.

@@ -16,7 +16,7 @@ public sealed class SchemaSnapshot
     public static SchemaSnapshot View(string root, byte[] policyHash, IEnumerable<SchemaSnapshot> schemas,
         IEnumerable<string> books)
     {
-        Dictionary<string, byte[]> inputs = new() { [Path.Combine(root, "agenttable.yaml")] = policyHash };
+        Dictionary<string, byte[]> inputs = new() { [WorkspacePaths.Settings(root)] = policyHash };
         foreach (var schema in schemas)
         foreach (var (path, hash) in schema.files)
             if (!inputs.TryAdd(path, hash) && !inputs[path].AsSpan().SequenceEqual(hash)) throw Changed(path);
@@ -29,7 +29,7 @@ public sealed class SchemaSnapshot
     {
         var inputs = files.OrderBy(p => p.Key, StringComparer.Ordinal)
             .Select(p => new { path = p.Key, hash = p.Value });
-        var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { version = "agenttable.view.v1", root, query, inputs });
+        var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { version = "agent-table.view.v1", root, query, inputs });
         return Convert.ToHexStringLower(SHA256.HashData(bytes));
     }
 

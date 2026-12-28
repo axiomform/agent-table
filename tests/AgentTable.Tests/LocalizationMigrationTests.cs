@@ -32,7 +32,7 @@ public sealed partial class LocalizationTests
         }
         var original = ws.Get("Item", "42", true);
         var baseline = Snapshot();
-        var copy = Directory.CreateTempSubdirectory("agenttable-migration-");
+        var copy = Directory.CreateTempSubdirectory("agent-table-migration-");
         try
         {
             var work = copy.FullName;
