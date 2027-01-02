@@ -30,19 +30,48 @@ keys, paths and locales.
   [ordinary row edits](rows.md#edit-one-workbook) for source wording or drafts.
   Never assign `source_revision` or `confirmation` directly. Only confirm a
   translation that has been reviewed.
-- For authorized translations, supply one UTF-8 batch to
-  `text apply --locale zh-Hans --file ./translations.json --dry-run`. Each
-  operation needs `op`, `key` and the reviewed `sourceRevision`. An `add` needs
-  new `text`, an `update` needs exact `expect` and new `text`, and a `confirm`
-  needs only the reviewed `expect` in addition to the common properties. Review
-  changes and apply the identical payload with `--if-match` set to the preview's
-  `revision`. Keep the backup path.
+- Read `text list --locale zh-Hans` without a status filter to include
+  current translations. For one locale, save a [UTF-8 batch](workspace.md#preserve-literals)
+  such as `./translations.json`. Use each key once. Replace each placeholder
+  with that key's reviewed `sourceRevision` from `data.rows`. All operation
+  values are strings.
+
+```json
+{"operations":[
+  {"op":"add","key":"ui.play","sourceRevision":"<play revision>","text":"开始游戏"},
+  {"op":"update","key":"ui.reward.received","sourceRevision":"<reward revision>","expect":"获得{item} ×{count}","text":"已获得 {count} 个{item}"},
+  {"op":"confirm","key":"ui.quit","sourceRevision":"<quit revision>","expect":"退出游戏"}
+]}
+```
+
+Use `add` only for a missing translation. Both `update` and `confirm` must
+match the exact stored text in `expect`. Only `update` replaces it.
+
+```powershell
+$textHash = (Get-FileHash -LiteralPath ./translations.json).Hash
+$preview = agent-table -w $work --json text apply --locale zh-Hans --file ./translations.json --dry-run | ConvertFrom-Json -DateKind String
+if ($LASTEXITCODE -ne 0 -or !$preview.success) { throw ($preview.diagnostics | ConvertTo-Json) }
+$preview.data.changes | ConvertTo-Json -Depth 10
+```
+
+Check the exact text and `Current` status of each result. Stop for preview
+requests. For authorized confirmation use this preview's workbook revision.
+
+```powershell
+if ((Get-FileHash -LiteralPath ./translations.json).Hash -ne $textHash) { throw 'Translations changed. Preview again.' }
+$saved = agent-table -w $work --json text apply --locale zh-Hans --file ./translations.json --if-match $preview.data.revision | ConvertFrom-Json -DateKind String
+if ($LASTEXITCODE -ne 0 -or !$saved.success) { throw ($saved.diagnostics | ConvertTo-Json) }
+$saved.data.backup
+agent-table -w $work --json validate --all-errors
+```
 
 ## Check coverage
 
-Check `text status` and `text validate --target client --all-errors`. Use
-`--enabled` or `--locale <tag>` for every source key including drafts. Use
-`xlsx preview Stage --locale zh-Hans --out ./review` for an inspection copy
+Check `text status` and `text validate --target client --all-errors` for
+a configured client, or `text validate --all-errors` for the unnamed export.
+Use `--enabled` or `--locale <tag>` instead of a target to check every source
+key including drafts. If a review copy is requested,
+`xlsx preview Stage --locale zh-Hans --out ./review` writes a new file
 outside the workspace and generated directories.
 
 Use [target settings](exports.md) to check which keys and languages reach

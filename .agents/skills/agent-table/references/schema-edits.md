@@ -41,24 +41,24 @@ already in place, [compare the workbook](#when-the-xml-already-changed).
 Use exact XML names and original identifiers for existing declarations. Specify
 the final spelling in new declarations and explicitly replaced references.
 Renaming an existing field rewrites its bound uses. Review each `reference.update`
-in the plan. A rename never requires dropping the old field.
+in the plan. A rename never requires dropping the old field. Save one
+[UTF-8 batch](workspace.md#preserve-literals) such as `./changes.json`.
 
-```powershell
-$batch = @'
+```json
 {"operations":[
   {"op":"field.rename","table":"Item","field":"sell_price","to":"price"},
   {"op":"field.update","table":"Item","field":"quality","set":{"max":"10"}},
   {"op":"field.add","table":"Item","name":"weight","type":"int","min":"0","default":"0"}
 ]}
-'@
-$plan = $batch | agent-table -w $work --json schema apply --stdin --dry-run | ConvertFrom-Json
+```
+
+```powershell
+$plan = agent-table -w $work --json schema apply --file ./changes.json --dry-run | ConvertFrom-Json -DateKind String
 if ($LASTEXITCODE -ne 0 -or !$plan.success) { throw ($plan.diagnostics | ConvertTo-Json) }
 $plan.data | ConvertTo-Json -Depth 20
 ```
 
-Alternatively use `--file ./changes.json` relative to the process directory. The
-input has one nonempty `operations` array. The following conventions apply to
-batches.
+The input has one nonempty `operations` array. Use these conventions.
 
 - For a table field use `"table":"Item"`, for a shared member
   `"owner":"ItemStack"`, and for a local member both
@@ -83,6 +83,9 @@ batches.
   For updates and drops include the original `index` and put its `digest` in
   `expect`. A primary key change uses `table.rekey` with `table` and `field`.
   Address affected references explicitly.
+- Use `table.update` to set or unset `display` on an ordinary table. For
+  table-level `target` or YAML changes, follow the
+  [export settings workflow](exports.md#change-export-settings).
 
 ## Review, publish and restore
 
@@ -97,7 +100,7 @@ For a preview-only request, report the result and stop. For an authorized write,
 reuse the same operations and plan token.
 
 ```powershell
-$saved = $batch | agent-table -w $work --json schema apply --stdin --if-match $plan.data.planRevision | ConvertFrom-Json
+$saved = agent-table -w $work --json schema apply --file ./changes.json --if-match $plan.data.planRevision | ConvertFrom-Json -DateKind String
 if ($LASTEXITCODE -ne 0 -or !$saved.success) { throw ($saved.diagnostics | ConvertTo-Json) }
 $saved.data.backup
 agent-table -w $work --json validate --all-errors
@@ -127,11 +130,11 @@ fresh plan.
 1. Run `schema validate` and `xlsx diff <table>`. Check the original
    declarations for ambiguous mappings. For an untracked workbook,
    restore matching original XML and valid data before adoption.
-2. Use `xlsx sync <table>` with every required operation for that workbook.
-   For a rename use `--rename old=new` and keep its number. Use `--drop`
+2. Preview `xlsx sync <table> --dry-run` with every required operation for
+   that workbook. For a rename use `--rename old=new` and keep its number. Use `--drop`
    only for approved removal. Reserve a deleted declaration's original
    name and number together. Separate `--relayout` from other changes.
-3. Preview with `--dry-run`, check the impact on values and layout,
-   and apply authorized changes with `--if-match` and `data.revision`.
+3. Check the impact on values and layout. For an authorized migration,
+   replace `--dry-run` with `--if-match` and the preview's `data.revision`.
    Keep the backup path. Repeat for each affected workbook and run
    `validate --all-errors`. Separate syncs have no shared rollback.
